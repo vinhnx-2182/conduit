@@ -18,12 +18,12 @@
 
 ## Chuẩn bị
 
-- [ ] Đọc Hồ sơ Case study RealWorld
-- [ ] Cài Go 1.25+ (khuyến nghị bản mới nhất), Git, curl/Postman
-- [ ] Cài Docker, jq
-- [ ] Cài Hurl (cần cho nghiệm thu ở Bài 8, có thể chạy thử từ sớm)
-- [ ] Chạy được container `conduit-db` (PostgreSQL 16) theo mục 2.7 của hồ sơ
-- [ ] Tạo repo GitHub `conduit`
+- [x] Đọc Hồ sơ Case study RealWorld
+- [x] Cài Go 1.25+ (khuyến nghị bản mới nhất), Git, curl/Postman
+- [x] Cài Docker, jq
+- [x] Cài Hurl (cần cho nghiệm thu ở Bài 8, có thể chạy thử từ sớm)
+- [x] Chạy được container `conduit-db` (PostgreSQL 16) theo mục 2.7 của hồ sơ
+- [x] Tạo repo GitHub `conduit`
 
 Lệnh hay dùng (từ khi có code ở Bài 1):
 
