@@ -37,5 +37,8 @@ func run() error {
 		handlers.NewTagHandler(repository.NewTagRepository(db)),
 		handlers.NewArticleHandler(repository.NewArticleRepository(db)),
 	)
+	for _, r := range e.Router().Routes() {
+		e.Logger.Info("route", "method", r.Method, "path", r.Path)
+	}
 	return e.Start(cfg.Addr)
 }

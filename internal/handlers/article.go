@@ -43,6 +43,7 @@ func (h *ArticleHandler) List(c *echo.Context) error {
 
 // Get xử lý GET /api/articles/:slug.
 func (h *ArticleHandler) Get(c *echo.Context) error {
+	c.Logger().Info("xem bài viết", "slug", c.Param("slug"))
 	article, err := h.find(c)
 	if err != nil {
 		return err

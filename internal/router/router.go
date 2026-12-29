@@ -16,6 +16,8 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 
 	api := e.Group("/api")
 	api.GET("/ping", handlers.Ping)
+	api.POST("/users", handlers.NotImplemented)
+	api.POST("/users/login", handlers.NotImplemented)
 	api.GET("/tags", tags.List)
 	api.GET("/articles", articles.List)
 	api.GET("/articles/:slug", articles.Get)
