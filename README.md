@@ -64,3 +64,18 @@ Kết quả Bài 2 (commit 9d90235):
 ![curl lỗi 422 và 404 ở Bài 2](docs/anh/bai2-07-loi-422-404.png)
 
 ![curl lỗi 500 khi tắt conduit-db ở Bài 2](docs/anh/bai2-08-loi-500.png)
+
+## Chống ghi đè dữ liệu khi bind (PUT /api/articles/:slug)
+
+Request thử: `PUT /api/articles/a` với body `{"article":{"slug":"b","id":999,"body":"ghi de"}}`, rồi thêm một lần với `"slug":"c"`.
+
+- **Trước:** handler bind body đè thẳng lên model `Article`, nên `id` và `slug` do client quyết định. Request với `slug: "b"` trả 500 vì trùng slug; request với `slug: "c"` trả 200 và chèn thêm bài có `id` 999.
+- **Sau:** bài cần sửa chỉ xác định bằng slug trên path; body bind vào DTO không có `id`, `slug`, `author`. Cả hai request chỉ đổi `body` của bài `a`.
+
+Trước khi sửa (commit 9d90235):
+
+![PUT /api/articles/a trước khi sửa](docs/anh/bai2-09-ghi-de-truoc.png)
+
+Sau khi sửa (commit 7ec36ab):
+
+![PUT /api/articles/a sau khi sửa](docs/anh/bai2-10-ghi-de-sau.png)

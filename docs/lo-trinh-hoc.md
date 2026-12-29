@@ -59,16 +59,16 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 - [ ] Kiến thức nền tảng (Tầng A)
 - [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
 - [ ] Kiểm tra nhanh
-- [ ] Bài tập Tầng A (`bai2`)
+- [x] Bài tập Tầng A (`bai2`)
   - [x] `GET /api/articles` (lọc, phân trang ở Bài 5)
   - [x] `GET /api/articles/:slug`
   - [x] `POST /api/articles` (gắn xác thực ở Bài 4)
   - [x] `PUT /api/articles/:slug` (hoàn thiện ở Bài 5)
   - [x] `DELETE /api/articles/:slug` (hoàn thiện ở Bài 5)
   - [x] `GET /api/tags` (cache ở Bài 7)
-- [ ] Bài tập Tầng B (Nhóm B)
+- [x] Bài tập Tầng B (Nhóm B)
 - [ ] Đối chiếu đúng Yêu cầu kiểm chứng
-- [ ] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
+- [x] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
 - [ ] Học cùng AI và tự đánh giá
 - [ ] Commit và push
 
