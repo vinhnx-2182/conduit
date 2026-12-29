@@ -79,3 +79,11 @@ Trước khi sửa (commit 9d90235):
 Sau khi sửa (commit 7ec36ab):
 
 ![PUT /api/articles/a sau khi sửa](docs/anh/bai2-10-ghi-de-sau.png)
+
+```bash
+curl -i localhost:8080/api/ping
+```
+
+Kết quả Bài 1 (commit 9f6e671):
+
+![curl -i localhost:8080/api/ping ở Bài 1](docs/anh/bai1-01-ping.png)
