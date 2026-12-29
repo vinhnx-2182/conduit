@@ -60,8 +60,8 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 - [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
 - [ ] Kiểm tra nhanh
 - [ ] Bài tập Tầng A (`bai2`)
-  - [ ] `GET /api/articles` (lọc, phân trang ở Bài 5)
-  - [ ] `GET /api/articles/:slug`
+  - [x] `GET /api/articles` (lọc, phân trang ở Bài 5)
+  - [x] `GET /api/articles/:slug`
   - [ ] `POST /api/articles` (gắn xác thực ở Bài 4)
   - [ ] `PUT /api/articles/:slug` (hoàn thiện ở Bài 5)
   - [ ] `DELETE /api/articles/:slug` (hoàn thiện ở Bài 5)
