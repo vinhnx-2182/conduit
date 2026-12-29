@@ -51,9 +51,9 @@ func (h *ArticleHandler) Get(c *echo.Context) error {
 
 type createArticleRequest struct {
 	Article struct {
-		Title       string   `json:"title"`
-		Description string   `json:"description"`
-		Body        string   `json:"body"`
+		Title       string   `json:"title" validate:"required"`
+		Description string   `json:"description" validate:"required"`
+		Body        string   `json:"body" validate:"required"`
 		TagList     []string `json:"tagList"`
 	} `json:"article"`
 }
@@ -62,6 +62,9 @@ type createArticleRequest struct {
 func (h *ArticleHandler) Create(c *echo.Context) error {
 	var req createArticleRequest
 	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(&req); err != nil {
 		return err
 	}
 
@@ -138,7 +141,7 @@ func (h *ArticleHandler) newSlug(ctx context.Context, title string, excludeID ui
 func (h *ArticleHandler) find(c *echo.Context) (models.Article, error) {
 	article, err := h.articles.FindBySlug(c.Request().Context(), c.Param("slug"))
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return article, echo.ErrNotFound
+		return article, &NotFoundError{Resource: "article"}
 	}
 	return article, err
 }

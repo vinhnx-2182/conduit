@@ -10,6 +10,8 @@ import (
 
 func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Echo {
 	e := echo.New()
+	e.Validator = handlers.NewValidator()
+	e.HTTPErrorHandler = handlers.ErrorHandler
 	e.Use(middleware.RequestLogger(), middleware.Recover())
 
 	api := e.Group("/api")

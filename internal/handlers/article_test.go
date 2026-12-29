@@ -76,6 +76,8 @@ func sampleArticle() models.Article {
 func serve(t *testing.T, store *fakeArticleStore, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	e := echo.New()
+	e.Validator = NewValidator()
+	e.HTTPErrorHandler = ErrorHandler
 	h := NewArticleHandler(store)
 	e.GET("/api/articles", h.List)
 	e.GET("/api/articles/:slug", h.Get)
@@ -106,7 +108,7 @@ func TestArticleHandlerRead(t *testing.T) {
 			`{"articles":[{` + summary + `}],"articlesCount":1}`},
 		{"chi tiết có body", []models.Article{sampleArticle()}, "/api/articles/a", http.StatusOK,
 			`{"article":{` + summary + `,"body":"b"}}`},
-		{"slug không tồn tại", nil, "/api/articles/x", http.StatusNotFound, `{"message":"Not Found"}`},
+		{"slug không tồn tại", nil, "/api/articles/x", http.StatusNotFound, `{"errors":{"article":["not found"]}}`},
 	}
 
 	for _, tt := range tests {
@@ -157,6 +159,38 @@ func TestArticleHandlerWrite(t *testing.T) {
 				if !strings.Contains(rec.Body.String(), want) {
 					t.Errorf("body = %s, thiếu %s", rec.Body, want)
 				}
+			}
+		})
+	}
+}
+
+func TestArticleHandlerErrors(t *testing.T) {
+	tests := []struct {
+		name         string
+		method, path string
+		body         string
+		wantStatus   int
+		wantBody     string
+	}{
+		{"thiếu title và body", http.MethodPost, "/api/articles", `{"article":{"description":"d"}}`,
+			http.StatusUnprocessableEntity, `{"errors":{"body":["can't be blank"],"title":["can't be blank"]}}`},
+		{"title rỗng", http.MethodPost, "/api/articles", `{"article":{"title":"","description":"d","body":"b"}}`,
+			http.StatusUnprocessableEntity, `{"errors":{"title":["can't be blank"]}}`},
+		{"JSON sai cú pháp", http.MethodPost, "/api/articles", `{"article":`,
+			http.StatusBadRequest, `{"errors":{"body":["bad request"]}}`},
+		{"route không tồn tại", http.MethodGet, "/api/khong-co", "",
+			http.StatusNotFound, `{"errors":{"body":["not found"]}}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := serve(t, &fakeArticleStore{}, tt.method, tt.path, tt.body)
+
+			if rec.Code != tt.wantStatus {
+				t.Errorf("status = %d, muốn %d", rec.Code, tt.wantStatus)
+			}
+			if got := strings.TrimSpace(rec.Body.String()); got != tt.wantBody {
+				t.Errorf("body = %s, muốn %s", got, tt.wantBody)
 			}
 		})
 	}

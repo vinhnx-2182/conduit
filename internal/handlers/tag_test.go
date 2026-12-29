@@ -30,12 +30,13 @@ func TestTagHandlerList(t *testing.T) {
 		{"có tag", fakeTagLister{names: []string{"echo", "go"}}, http.StatusOK, `{"tags":["echo","go"]}`},
 		{"không có tag", fakeTagLister{names: []string{}}, http.StatusOK, `{"tags":[]}`},
 		{"repository trả nil", fakeTagLister{}, http.StatusOK, `{"tags":[]}`},
-		{"lỗi truy vấn", fakeTagLister{err: errors.New("db down")}, http.StatusInternalServerError, `{"message":"Internal Server Error"}`},
+		{"lỗi truy vấn", fakeTagLister{err: errors.New("db down")}, http.StatusInternalServerError, `{"errors":{"body":["internal error"]}}`},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e := echo.New()
+			e.HTTPErrorHandler = ErrorHandler
 			e.GET("/api/tags", NewTagHandler(tt.lister).List)
 			rec := httptest.NewRecorder()
 
