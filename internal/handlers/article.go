@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -58,6 +59,17 @@ type createArticleRequest struct {
 	} `json:"article"`
 }
 
+// updateArticleRequest chỉ khai báo field client được sửa; id, slug, author gửi lên bị bỏ qua.
+// Con trỏ nil nghĩa là field không được gửi.
+type updateArticleRequest struct {
+	Article struct {
+		Title       *string         `json:"title" validate:"omitnil,min=1"`
+		Description *string         `json:"description" validate:"omitnil,min=1"`
+		Body        *string         `json:"body" validate:"omitnil,min=1"`
+		TagList     json.RawMessage `json:"tagList"` // giữ thô để phân biệt không gửi với null
+	} `json:"article"`
+}
+
 // Create xử lý POST /api/articles.
 func (h *ArticleHandler) Create(c *echo.Context) error {
 	var req createArticleRequest
@@ -87,34 +99,56 @@ func (h *ArticleHandler) Create(c *echo.Context) error {
 
 // Update xử lý PUT /api/articles/:slug.
 func (h *ArticleHandler) Update(c *echo.Context) error {
-	current, err := h.find(c)
+	// Bài cần sửa chỉ xác định bằng slug trên path.
+	article, err := h.find(c)
 	if err != nil {
 		return err
 	}
 
-	// Bind đè lên bài hiện có: field không gửi lên thì giữ nguyên.
-	var req struct {
-		Article struct {
-			models.Article
-			TagList *[]string `json:"tagList"`
-		} `json:"article"`
-	}
-	req.Article.Article = current
+	var req updateArticleRequest
 	if err := c.Bind(&req); err != nil {
 		return err
 	}
-	article := req.Article.Article
+	if err := c.Validate(&req); err != nil {
+		return err
+	}
+	tagNames, err := parseTagList(req.Article.TagList)
+	if err != nil {
+		return err
+	}
 
 	ctx := c.Request().Context()
-	if article.Title != current.Title {
-		if article.Slug, err = h.newSlug(ctx, article.Title, article.ID); err != nil {
+	if title := req.Article.Title; title != nil && *title != article.Title {
+		article.Title = *title
+		if article.Slug, err = h.newSlug(ctx, *title, article.ID); err != nil {
 			return err
 		}
 	}
-	if err := h.articles.Save(ctx, &article, req.Article.TagList); err != nil {
+	if req.Article.Description != nil {
+		article.Description = *req.Article.Description
+	}
+	if req.Article.Body != nil {
+		article.Body = *req.Article.Body
+	}
+	if err := h.articles.Save(ctx, &article, tagNames); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusOK, presenter.Article(article))
+}
+
+// parseTagList trả nil khi không gửi tagList; [] là xoá hết tag, null là không hợp lệ.
+func parseTagList(raw json.RawMessage) (*[]string, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var names []string
+	if err := json.Unmarshal(raw, &names); err != nil {
+		return nil, echo.ErrBadRequest
+	}
+	if names == nil {
+		return nil, &ValidationError{Fields: map[string][]string{"tagList": {"can't be blank"}}}
+	}
+	return &names, nil
 }
 
 // Delete xử lý DELETE /api/articles/:slug.
