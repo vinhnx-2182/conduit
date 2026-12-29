@@ -56,9 +56,9 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 ## Bài 2 – CRUD cơ bản với Handler và Data Binding (420 phút, Ngày 2)
 
 - Thực hành RealWorld: GET articles, GET article, GET tags; POST/PUT/DELETE article
-- [ ] Kiến thức nền tảng (Tầng A)
-- [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
-- [ ] Kiểm tra nhanh
+- [x] Kiến thức nền tảng (Tầng A)
+- [x] Kiến thức nâng cao (Tầng B, Nhóm B)
+- [x] Kiểm tra nhanh
 - [x] Bài tập Tầng A (`bai2`)
   - [x] `GET /api/articles` (lọc, phân trang ở Bài 5)
   - [x] `GET /api/articles/:slug`
@@ -67,10 +67,10 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
   - [x] `DELETE /api/articles/:slug` (hoàn thiện ở Bài 5)
   - [x] `GET /api/tags` (cache ở Bài 7)
 - [x] Bài tập Tầng B (Nhóm B)
-- [ ] Đối chiếu đúng Yêu cầu kiểm chứng
+- [x] Đối chiếu đúng Yêu cầu kiểm chứng
 - [x] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
-- [ ] Học cùng AI và tự đánh giá
-- [ ] Commit và push
+- [x] Học cùng AI và tự đánh giá
+- [x] Commit và push
 
 ## Bài 3 – Quan hệ Model & Data Transformation (420 phút, Ngày 3)
 
