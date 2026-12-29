@@ -62,9 +62,9 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 - [ ] Bài tập Tầng A (`bai2`)
   - [x] `GET /api/articles` (lọc, phân trang ở Bài 5)
   - [x] `GET /api/articles/:slug`
-  - [ ] `POST /api/articles` (gắn xác thực ở Bài 4)
-  - [ ] `PUT /api/articles/:slug` (hoàn thiện ở Bài 5)
-  - [ ] `DELETE /api/articles/:slug` (hoàn thiện ở Bài 5)
+  - [x] `POST /api/articles` (gắn xác thực ở Bài 4)
+  - [x] `PUT /api/articles/:slug` (hoàn thiện ở Bài 5)
+  - [x] `DELETE /api/articles/:slug` (hoàn thiện ở Bài 5)
   - [x] `GET /api/tags` (cache ở Bài 7)
 - [ ] Bài tập Tầng B (Nhóm B)
 - [ ] Đối chiếu đúng Yêu cầu kiểm chứng

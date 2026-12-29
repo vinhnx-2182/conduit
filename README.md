@@ -2,7 +2,7 @@
 
 REST API backend cho ứng dụng blog Conduit theo đặc tả [RealWorld](https://github.com/gothinkster/realworld), viết bằng Go với Echo v5 và GORM — case study học phần Golang – Echo Framework.
 
-Đã có API tag và đọc bài viết (Bài 2).
+Đã có API tag và bài viết (Bài 2).
 
 ## Tài liệu
 
@@ -41,3 +41,15 @@ Kết quả Bài 2 (commit 21ccfe3):
 ![curl -s localhost:8080/api/articles | jq ở Bài 2](docs/anh/bai2-03-get-articles.png)
 
 ![curl -s localhost:8080/api/articles/:slug ở Bài 2](docs/anh/bai2-04-get-article.png)
+
+```bash
+curl -H 'Content-Type: application/json' -d '{"article":{...}}' localhost:8080/api/articles
+curl -X PUT -H 'Content-Type: application/json' -d '{"article":{"body":"..."}}' localhost:8080/api/articles/<slug>
+curl -X DELETE localhost:8080/api/articles/<slug>
+```
+
+Kết quả Bài 2 (commit ffe0707):
+
+![curl POST và PUT /api/articles ở Bài 2](docs/anh/bai2-05-post-put-article.png)
+
+![curl DELETE và JSON sai cú pháp ở Bài 2](docs/anh/bai2-06-delete-article.png)
