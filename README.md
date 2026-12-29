@@ -108,3 +108,14 @@ Kết quả Bài 1 (commit 05ad66d). `GET /api/articles`, `/api/articles/:slug` 
 ![Danh sách route in khi khởi động ở Bài 1](docs/anh/bai1-03-route.png)
 
 ![curl route thật, route lạ và route stub ở Bài 1](docs/anh/bai1-04-khung-route.png)
+
+```bash
+curl -i localhost:8080/api/panic
+curl -i localhost:8080/api/sleep   # nhấn Ctrl+C ở cửa sổ server khi request đang chạy
+```
+
+Kết quả Bài 1 (commit 5ace3a1). `/api/panic` và `/api/sleep` là route tạm, đã gỡ sau khi kiểm chứng. Ctrl+C được gửi bằng một script gọi `GenerateConsoleCtrlEvent`.
+
+![curl route panic và dấu / ở cuối ở Bài 1](docs/anh/bai1-05-recover.png)
+
+![Graceful shutdown khi nhấn Ctrl+C ở Bài 1](docs/anh/bai1-06-graceful-shutdown.png)
