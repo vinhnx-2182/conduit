@@ -87,3 +87,12 @@ curl -i localhost:8080/api/ping
 Kết quả Bài 1 (commit 9f6e671):
 
 ![curl -i localhost:8080/api/ping ở Bài 1](docs/anh/bai1-01-ping.png)
+
+```bash
+docker exec conduit-db psql -U conduit -c "\dt"
+docker exec conduit-db psql -U conduit -c "\d users"
+```
+
+Kết quả Bài 1 (commit 6ad24d0):
+
+![psql \dt và \d users ở Bài 1](docs/anh/bai1-02-bang.png)
