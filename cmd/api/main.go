@@ -2,8 +2,14 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/labstack/echo/v5"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -40,5 +46,21 @@ func run() error {
 	for _, r := range e.Router().Routes() {
 		e.Logger.Info("route", "method", r.Method, "path", r.Path)
 	}
-	return e.Start(cfg.Addr)
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+
+	// ctx bị huỷ khi nhận Ctrl+C hoặc SIGTERM; Start chờ request đang chạy rồi mới return.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	start := echo.StartConfig{Address: cfg.Addr, GracefulTimeout: 10 * time.Second}
+	if err := start.Start(ctx, e); err != nil {
+		return err
+	}
+	if err := sqlDB.Close(); err != nil {
+		return err
+	}
+	e.Logger.Info("đã đóng kết nối DB, thoát")
+	return nil
 }

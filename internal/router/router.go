@@ -12,10 +12,14 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 	e := echo.New()
 	e.Validator = handlers.NewValidator()
 	e.HTTPErrorHandler = handlers.ErrorHandler
-	e.Use(middleware.RequestLogger(), middleware.Recover())
+	// Pre chạy trước khi Echo tìm route, nên mới bỏ được dấu / ở cuối.
+	e.Pre(middleware.RemoveTrailingSlash())
+	e.Use(middleware.RequestID(), middleware.RequestLogger(), middleware.Recover(), middleware.CORS("*"))
 
 	api := e.Group("/api")
 	api.GET("/ping", handlers.Ping)
+	api.GET("/panic", handlers.Panic) // route tạm
+	api.GET("/sleep", handlers.Sleep) // route tạm
 	api.POST("/users", handlers.NotImplemented)
 	api.POST("/users/login", handlers.NotImplemented)
 	api.GET("/tags", tags.List)
