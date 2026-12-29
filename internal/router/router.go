@@ -15,6 +15,7 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 	e.Use(middleware.RequestLogger(), middleware.Recover())
 
 	api := e.Group("/api")
+	api.GET("/ping", handlers.Ping)
 	api.GET("/tags", tags.List)
 	api.GET("/articles", articles.List)
 	api.GET("/articles/:slug", articles.Get)
