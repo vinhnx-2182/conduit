@@ -18,7 +18,6 @@ func TestMiddleware(t *testing.T) {
 	}{
 		{"route thường", "/api/ping", http.StatusOK},
 		{"dấu / ở cuối", "/api/ping/", http.StatusOK},
-		{"panic được Recover bắt", "/api/panic", http.StatusInternalServerError},
 		{"route lạ", "/api/khong-co", http.StatusNotFound},
 	}
 

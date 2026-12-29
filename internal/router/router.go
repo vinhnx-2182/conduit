@@ -18,8 +18,6 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 
 	api := e.Group("/api")
 	api.GET("/ping", handlers.Ping)
-	api.GET("/panic", handlers.Panic) // route tạm
-	api.GET("/sleep", handlers.Sleep) // route tạm
 	api.POST("/users", handlers.NotImplemented)
 	api.POST("/users/login", handlers.NotImplemented)
 	api.GET("/tags", tags.List)
