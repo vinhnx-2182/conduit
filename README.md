@@ -53,3 +53,14 @@ Kết quả Bài 2 (commit ffe0707):
 ![curl POST và PUT /api/articles ở Bài 2](docs/anh/bai2-05-post-put-article.png)
 
 ![curl DELETE và JSON sai cú pháp ở Bài 2](docs/anh/bai2-06-delete-article.png)
+
+```bash
+curl -H 'Content-Type: application/json' -d '{"article":{"description":"d"}}' localhost:8080/api/articles
+curl localhost:8080/api/articles/khong-ton-tai
+```
+
+Kết quả Bài 2 (commit 9d90235):
+
+![curl lỗi 422 và 404 ở Bài 2](docs/anh/bai2-07-loi-422-404.png)
+
+![curl lỗi 500 khi tắt conduit-db ở Bài 2](docs/anh/bai2-08-loi-500.png)
