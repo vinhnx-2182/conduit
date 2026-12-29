@@ -14,6 +14,15 @@ REST API backend cho ứng dụng blog Conduit theo đặc tả [RealWorld](http
 
 Cần container `conduit-db` (mục 2.7 của hồ sơ) đang chạy.
 
+Bảng `users` và `tags` do [golang-migrate](https://github.com/golang-migrate/migrate) tạo, chạy migration trước khi chạy API:
+
+```bash
+go install -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+migrate -path migrations -database 'postgres://conduit:secret@localhost:5432/conduit?sslmode=disable' up
+```
+
+Biến môi trường: `ADDR`, `DATABASE_URL`, `DB_MAX_OPEN_CONNS` (10), `DB_MAX_IDLE_CONNS` (5), `DB_CONN_MAX_LIFETIME` (30m).
+
 ```bash
 go run ./cmd/api
 ```
@@ -119,3 +128,14 @@ Kết quả Bài 1 (commit 5ace3a1). `/api/panic` và `/api/sleep` là route t�
 ![curl route panic và dấu / ở cuối ở Bài 1](docs/anh/bai1-05-recover.png)
 
 ![Graceful shutdown khi nhấn Ctrl+C ở Bài 1](docs/anh/bai1-06-graceful-shutdown.png)
+
+```bash
+migrate -path migrations -database "$DATABASE_URL" down 1
+curl -s --parallel --parallel-max 20 -o NUL -w '%{http_code}\n' 'http://localhost:8080/api/articles?i=[1-8000]'
+```
+
+Kết quả Bài 1 (commit 45c0883), API chạy với `DB_MAX_OPEN_CONNS=5`:
+
+![migrate up, down 1, up và bảng schema_migrations ở Bài 1](docs/anh/bai1-07-migrate.png)
+
+![Số kết nối database khi chạy tải ở Bài 1](docs/anh/bai1-08-connection-pool.png)
