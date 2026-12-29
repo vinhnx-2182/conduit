@@ -29,7 +29,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if err := db.AutoMigrate(&models.Tag{}, &models.Article{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Article{}, &models.Comment{}, &models.Tag{}); err != nil {
 		return err
 	}
 
