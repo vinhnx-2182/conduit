@@ -40,18 +40,18 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 ## Bài 1 – Setup môi trường – Làm quen Echo (420 phút, Ngày 1)
 
 - Thực hành RealWorld: Khung route
-- [ ] Kiến thức nền tảng (Tầng A)
-- [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
-- [ ] Kiểm tra nhanh
+- [x] Kiến thức nền tảng (Tầng A)
+- [x] Kiến thức nâng cao (Tầng B, Nhóm B)
+- [x] Kiểm tra nhanh
 - [x] Bài tập Tầng A (`bai1`)
   - [x] `go mod init`, thêm `github.com/labstack/echo/v5`
   - [x] Dựng PostgreSQL 16 bằng Docker, kết nối bằng GORM
   - [x] Khung route cho RealWorld API
 - [x] Bài tập Tầng B (Nhóm B)
-- [ ] Đối chiếu đúng Yêu cầu kiểm chứng
+- [x] Đối chiếu đúng Yêu cầu kiểm chứng
 - [x] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
-- [ ] Học cùng AI và tự đánh giá
-- [ ] Commit và push
+- [x] Học cùng AI và tự đánh giá
+- [x] Commit và push
 
 ## Bài 2 – CRUD cơ bản với Handler và Data Binding (420 phút, Ngày 2)
 
@@ -182,3 +182,5 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 ## Ghi chú trong quá trình học
 
 <!-- Ghi lại lỗi hay gặp, điều mới học được, câu hỏi cần hỏi Trainer -->
+
+- Bài 1: `GET /api/articles/abc` trả 404, không phải 501 của route khung, vì route này đã được làm thật ở Bài 2 (học trước Bài 1).
