@@ -16,6 +16,9 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 	api.GET("/tags", tags.List)
 	api.GET("/articles", articles.List)
 	api.GET("/articles/:slug", articles.Get)
+	api.POST("/articles", articles.Create)
+	api.PUT("/articles/:slug", articles.Update)
+	api.DELETE("/articles/:slug", articles.Delete)
 
 	return e
 }

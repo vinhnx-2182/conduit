@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 
 	"gorm.io/gorm"
 
@@ -34,4 +35,73 @@ func (r *ArticleRepository) FindBySlug(ctx context.Context, slug string) (models
 	var article models.Article
 	err := r.withTags(ctx).Where("slug = ?", slug).First(&article).Error
 	return article, err
+}
+
+// UniqueSlug trả base, hoặc base kèm hậu tố số nếu bài khác đã dùng.
+func (r *ArticleRepository) UniqueSlug(ctx context.Context, base string, excludeID uint) (string, error) {
+	slug := base
+	for i := 2; ; i++ {
+		var count int64
+		err := r.db.WithContext(ctx).Model(&models.Article{}).
+			Where("slug = ? AND id <> ?", slug, excludeID).Count(&count).Error
+		if err != nil || count == 0 {
+			return slug, err
+		}
+		slug = fmt.Sprintf("%s-%d", base, i)
+	}
+}
+
+// Create lưu bài mới cùng các tag, tạo tag chưa có.
+func (r *ArticleRepository) Create(ctx context.Context, article *models.Article, tagNames []string) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		tags, err := findOrCreateTags(tx, tagNames)
+		if err != nil {
+			return err
+		}
+		article.Tags = tags
+		return tx.Create(article).Error
+	})
+}
+
+// Save ghi lại bài viết; tagNames là nil thì giữ nguyên tag.
+func (r *ArticleRepository) Save(ctx context.Context, article *models.Article, tagNames *[]string) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Omit("Tags").Save(article).Error; err != nil {
+			return err
+		}
+		if tagNames == nil {
+			return nil
+		}
+		tags, err := findOrCreateTags(tx, *tagNames)
+		if err != nil {
+			return err
+		}
+		if err := tx.Model(article).Association("Tags").Replace(tags); err != nil {
+			return err
+		}
+		article.Tags = tags
+		return nil
+	})
+}
+
+func (r *ArticleRepository) Delete(ctx context.Context, article *models.Article) error {
+	return r.db.WithContext(ctx).Delete(article).Error
+}
+
+func findOrCreateTags(tx *gorm.DB, names []string) ([]models.Tag, error) {
+	tags := make([]models.Tag, 0, len(names))
+	seen := map[string]bool{}
+	for _, name := range names {
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+
+		var tag models.Tag
+		if err := tx.Where(models.Tag{Name: name}).FirstOrCreate(&tag).Error; err != nil {
+			return nil, err
+		}
+		tags = append(tags, tag)
+	}
+	return tags, nil
 }

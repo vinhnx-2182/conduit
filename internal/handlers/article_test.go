@@ -32,6 +32,38 @@ func (f *fakeArticleStore) FindBySlug(_ context.Context, slug string) (models.Ar
 	return models.Article{}, gorm.ErrRecordNotFound
 }
 
+func (f *fakeArticleStore) UniqueSlug(_ context.Context, base string, _ uint) (string, error) {
+	return base, nil
+}
+
+func (f *fakeArticleStore) Create(_ context.Context, a *models.Article, names []string) error {
+	a.ID = uint(len(f.articles) + 1)
+	for _, n := range names {
+		a.Tags = append(a.Tags, models.Tag{Name: n})
+	}
+	f.articles = append(f.articles, *a)
+	return nil
+}
+
+func (f *fakeArticleStore) Save(_ context.Context, a *models.Article, _ *[]string) error {
+	for i := range f.articles {
+		if f.articles[i].ID == a.ID {
+			f.articles[i] = *a
+		}
+	}
+	return nil
+}
+
+func (f *fakeArticleStore) Delete(_ context.Context, a *models.Article) error {
+	for i := range f.articles {
+		if f.articles[i].ID == a.ID {
+			f.articles = append(f.articles[:i], f.articles[i+1:]...)
+			break
+		}
+	}
+	return nil
+}
+
 func sampleArticle() models.Article {
 	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	return models.Article{
@@ -47,6 +79,9 @@ func serve(t *testing.T, store *fakeArticleStore, method, path, body string) *ht
 	h := NewArticleHandler(store)
 	e.GET("/api/articles", h.List)
 	e.GET("/api/articles/:slug", h.Get)
+	e.POST("/api/articles", h.Create)
+	e.PUT("/api/articles/:slug", h.Update)
+	e.DELETE("/api/articles/:slug", h.Delete)
 
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
 	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
@@ -83,6 +118,45 @@ func TestArticleHandlerRead(t *testing.T) {
 			}
 			if got := strings.TrimSpace(rec.Body.String()); got != tt.wantBody {
 				t.Errorf("body = %s, muốn %s", got, tt.wantBody)
+			}
+		})
+	}
+}
+
+func TestArticleHandlerWrite(t *testing.T) {
+	tests := []struct {
+		name         string
+		method, path string
+		body         string
+		wantStatus   int
+		wantContains []string
+	}{
+		{"tạo bài", http.MethodPost, "/api/articles",
+			`{"article":{"title":"How to train your dragon","description":"d","body":"b","tagList":["go"]}}`,
+			http.StatusCreated, []string{`"slug":"how-to-train-your-dragon"`, `"tagList":["go"]`}},
+		{"JSON sai cú pháp", http.MethodPost, "/api/articles", `{"article":`, http.StatusBadRequest, nil},
+		{"chỉ đổi body", http.MethodPut, "/api/articles/a", `{"article":{"body":"mới"}}`,
+			http.StatusOK, []string{`"slug":"a"`, `"title":"A"`, `"body":"mới"`}},
+		{"đổi title thì đổi slug", http.MethodPut, "/api/articles/a", `{"article":{"title":"Tên mới"}}`,
+			http.StatusOK, []string{`"slug":"ten-moi"`, `"body":"b"`}},
+		{"sửa bài không tồn tại", http.MethodPut, "/api/articles/x", `{"article":{}}`, http.StatusNotFound, nil},
+		{"xoá bài", http.MethodDelete, "/api/articles/a", "", http.StatusNoContent, nil},
+		{"xoá bài không tồn tại", http.MethodDelete, "/api/articles/x", "", http.StatusNotFound, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			store := &fakeArticleStore{articles: []models.Article{sampleArticle()}}
+
+			rec := serve(t, store, tt.method, tt.path, tt.body)
+
+			if rec.Code != tt.wantStatus {
+				t.Fatalf("status = %d, muốn %d, body = %s", rec.Code, tt.wantStatus, rec.Body)
+			}
+			for _, want := range tt.wantContains {
+				if !strings.Contains(rec.Body.String(), want) {
+					t.Errorf("body = %s, thiếu %s", rec.Body, want)
+				}
 			}
 		})
 	}
