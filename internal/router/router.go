@@ -8,12 +8,14 @@ import (
 	"github.com/vinhnx-2182/conduit/internal/handlers"
 )
 
-func New(tags *handlers.TagHandler) *echo.Echo {
+func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Echo {
 	e := echo.New()
 	e.Use(middleware.RequestLogger(), middleware.Recover())
 
 	api := e.Group("/api")
 	api.GET("/tags", tags.List)
+	api.GET("/articles", articles.List)
+	api.GET("/articles/:slug", articles.Get)
 
 	return e
 }

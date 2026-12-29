@@ -29,10 +29,13 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if err := db.AutoMigrate(&models.Tag{}); err != nil {
+	if err := db.AutoMigrate(&models.Tag{}, &models.Article{}); err != nil {
 		return err
 	}
 
-	e := router.New(handlers.NewTagHandler(repository.NewTagRepository(db)))
+	e := router.New(
+		handlers.NewTagHandler(repository.NewTagRepository(db)),
+		handlers.NewArticleHandler(repository.NewArticleRepository(db)),
+	)
 	return e.Start(cfg.Addr)
 }
