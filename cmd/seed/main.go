@@ -21,11 +21,15 @@ func main() {
 }
 
 func run() error {
-	db, err := gorm.Open(postgres.Open(config.Load().DatabaseURL), &gorm.Config{})
+	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
-	if err := db.AutoMigrate(&models.Tag{}, &models.Article{}); err != nil {
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{IgnoreRelationshipsWhenMigrating: true})
+	if err != nil {
+		return err
+	}
+	if err := db.AutoMigrate(&models.Article{}, &models.ArticleTag{}); err != nil {
 		return err
 	}
 

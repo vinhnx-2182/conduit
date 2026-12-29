@@ -29,13 +29,25 @@ func main() {
 }
 
 func run() error {
-	cfg := config.Load()
-
-	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
+	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
-	if err := db.AutoMigrate(&models.User{}, &models.Article{}, &models.Comment{}, &models.Tag{}); err != nil {
+
+	// Bảng users và tags do golang-migrate tạo, nên AutoMigrate không được lần theo quan hệ.
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{IgnoreRelationshipsWhenMigrating: true})
+	if err != nil {
+		return err
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	sqlDB.SetMaxOpenConns(cfg.DBMaxOpenConns)
+	sqlDB.SetMaxIdleConns(cfg.DBMaxIdleConns)
+	sqlDB.SetConnMaxLifetime(cfg.DBConnMaxLifetime)
+
+	if err := db.AutoMigrate(&models.Article{}, &models.ArticleTag{}, &models.Comment{}); err != nil {
 		return err
 	}
 
@@ -46,11 +58,6 @@ func run() error {
 	for _, r := range e.Router().Routes() {
 		e.Logger.Info("route", "method", r.Method, "path", r.Path)
 	}
-	sqlDB, err := db.DB()
-	if err != nil {
-		return err
-	}
-
 	// ctx bị huỷ khi nhận Ctrl+C hoặc SIGTERM; Start chờ request đang chạy rồi mới return.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
