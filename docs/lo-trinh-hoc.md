@@ -43,13 +43,13 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 - [ ] Kiến thức nền tảng (Tầng A)
 - [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
 - [ ] Kiểm tra nhanh
-- [ ] Bài tập Tầng A (`bai1`)
-  - [ ] `go mod init`, thêm `github.com/labstack/echo/v5`
-  - [ ] Dựng PostgreSQL 16 bằng Docker, kết nối bằng GORM
-  - [ ] Khung route cho RealWorld API
+- [x] Bài tập Tầng A (`bai1`)
+  - [x] `go mod init`, thêm `github.com/labstack/echo/v5`
+  - [x] Dựng PostgreSQL 16 bằng Docker, kết nối bằng GORM
+  - [x] Khung route cho RealWorld API
 - [ ] Bài tập Tầng B (Nhóm B)
 - [ ] Đối chiếu đúng Yêu cầu kiểm chứng
-- [ ] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
+- [x] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
 - [ ] Học cùng AI và tự đánh giá
 - [ ] Commit và push
 

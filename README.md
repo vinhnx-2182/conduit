@@ -96,3 +96,15 @@ docker exec conduit-db psql -U conduit -c "\d users"
 Kết quả Bài 1 (commit 6ad24d0):
 
 ![psql \dt và \d users ở Bài 1](docs/anh/bai1-02-bang.png)
+
+```bash
+curl -i localhost:8080/api/articles/abc
+curl -i localhost:8080/api/unknown
+curl -i -X POST localhost:8080/api/users
+```
+
+Kết quả Bài 1 (commit 05ad66d). `GET /api/articles`, `/api/articles/:slug` và `/api/tags` đã làm thật ở Bài 2 nên không còn trả 501.
+
+![Danh sách route in khi khởi động ở Bài 1](docs/anh/bai1-03-route.png)
+
+![curl route thật, route lạ và route stub ở Bài 1](docs/anh/bai1-04-khung-route.png)
