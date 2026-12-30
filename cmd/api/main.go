@@ -52,9 +52,13 @@ func run() error {
 		return err
 	}
 
+	articles := repository.NewArticleRepository(db)
+	users := repository.NewUserRepository(db)
 	e := router.New(
 		handlers.NewTagHandler(repository.NewTagRepository(db)),
-		handlers.NewArticleHandler(repository.NewArticleRepository(db)),
+		handlers.NewArticleHandler(articles),
+		handlers.NewCommentHandler(repository.NewCommentRepository(db), articles, users),
+		handlers.NewProfileHandler(users),
 	)
 	for _, r := range e.Router().Routes() {
 		e.Logger.Info("route", "method", r.Method, "path", r.Path)

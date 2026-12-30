@@ -24,6 +24,13 @@ type NotFoundError struct {
 
 func (e *NotFoundError) Error() string { return e.Resource + " not found" }
 
+// UnauthorizedError báo không xác định được người gọi.
+type UnauthorizedError struct {
+	Reason string
+}
+
+func (e *UnauthorizedError) Error() string { return "token " + e.Reason }
+
 // Validator gắn go-playground/validator vào e.Validator.
 type Validator struct {
 	validate *validator.Validate
@@ -64,12 +71,15 @@ func ErrorHandler(c *echo.Context, err error) {
 
 	var invalid *ValidationError
 	var notFound *NotFoundError
+	var unauthorized *UnauthorizedError
 	var coder echo.HTTPStatusCoder
 	switch {
 	case errors.As(err, &invalid):
 		status, fields = http.StatusUnprocessableEntity, invalid.Fields
 	case errors.As(err, &notFound):
 		status, fields = http.StatusNotFound, map[string][]string{notFound.Resource: {"not found"}}
+	case errors.As(err, &unauthorized):
+		status, fields = http.StatusUnauthorized, map[string][]string{"token": {unauthorized.Reason}}
 	case errors.As(err, &coder) && coder.StatusCode() < http.StatusInternalServerError:
 		status = coder.StatusCode()
 		fields = map[string][]string{"body": {strings.ToLower(http.StatusText(status))}}

@@ -21,3 +21,11 @@ func nullable(s string) *string {
 	}
 	return &s
 }
+
+type SingleProfile struct {
+	Profile ProfileDTO `json:"profile"`
+}
+
+func Profile(u models.User) SingleProfile {
+	return SingleProfile{Profile: profile(u)}
+}

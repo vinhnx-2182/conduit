@@ -2,7 +2,7 @@
 
 REST API backend cho ứng dụng blog Conduit theo đặc tả [RealWorld](https://github.com/gothinkster/realworld), viết bằng Go với Echo v5 và GORM — case study học phần Golang – Echo Framework.
 
-Đã có API tag và bài viết (Bài 2).
+Đã có API tag, bài viết (Bài 2), bình luận và profile (Bài 3).
 
 ## Tài liệu
 

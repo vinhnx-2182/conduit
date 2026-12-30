@@ -21,7 +21,8 @@ func TestMiddleware(t *testing.T) {
 		{"route lạ", "/api/khong-co", http.StatusNotFound},
 	}
 
-	e := New(handlers.NewTagHandler(nil), handlers.NewArticleHandler(nil))
+	e := New(handlers.NewTagHandler(nil), handlers.NewArticleHandler(nil),
+		handlers.NewCommentHandler(nil, nil, nil), handlers.NewProfileHandler(nil))
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, tt.path, nil)

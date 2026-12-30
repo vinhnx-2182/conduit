@@ -44,7 +44,7 @@ func (h *ArticleHandler) List(c *echo.Context) error {
 // Get xử lý GET /api/articles/:slug.
 func (h *ArticleHandler) Get(c *echo.Context) error {
 	c.Logger().Info("xem bài viết", "slug", c.Param("slug"))
-	article, err := h.find(c)
+	article, err := findArticle(c, h.articles)
 	if err != nil {
 		return err
 	}
@@ -101,7 +101,7 @@ func (h *ArticleHandler) Create(c *echo.Context) error {
 // Update xử lý PUT /api/articles/:slug.
 func (h *ArticleHandler) Update(c *echo.Context) error {
 	// Bài cần sửa chỉ xác định bằng slug trên path.
-	article, err := h.find(c)
+	article, err := findArticle(c, h.articles)
 	if err != nil {
 		return err
 	}
@@ -154,7 +154,7 @@ func parseTagList(raw json.RawMessage) (*[]string, error) {
 
 // Delete xử lý DELETE /api/articles/:slug.
 func (h *ArticleHandler) Delete(c *echo.Context) error {
-	article, err := h.find(c)
+	article, err := findArticle(c, h.articles)
 	if err != nil {
 		return err
 	}
@@ -172,9 +172,9 @@ func (h *ArticleHandler) newSlug(ctx context.Context, title string, excludeID ui
 	return h.articles.UniqueSlug(ctx, base, excludeID)
 }
 
-// find lấy bài theo slug trên path.
-func (h *ArticleHandler) find(c *echo.Context) (models.Article, error) {
-	article, err := h.articles.FindBySlug(c.Request().Context(), c.Param("slug"))
+// findArticle lấy bài theo slug trên path.
+func findArticle(c *echo.Context, articles ArticleFinder) (models.Article, error) {
+	article, err := articles.FindBySlug(c.Request().Context(), c.Param("slug"))
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return article, &NotFoundError{Resource: "article"}
 	}

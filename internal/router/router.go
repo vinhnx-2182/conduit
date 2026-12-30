@@ -8,7 +8,12 @@ import (
 	"github.com/vinhnx-2182/conduit/internal/handlers"
 )
 
-func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Echo {
+func New(
+	tags *handlers.TagHandler,
+	articles *handlers.ArticleHandler,
+	comments *handlers.CommentHandler,
+	profiles *handlers.ProfileHandler,
+) *echo.Echo {
 	e := echo.New()
 	e.Validator = handlers.NewValidator()
 	e.HTTPErrorHandler = handlers.ErrorHandler
@@ -26,6 +31,9 @@ func New(tags *handlers.TagHandler, articles *handlers.ArticleHandler) *echo.Ech
 	api.POST("/articles", articles.Create)
 	api.PUT("/articles/:slug", articles.Update)
 	api.DELETE("/articles/:slug", articles.Delete)
+	api.GET("/articles/:slug/comments", comments.List)
+	api.POST("/articles/:slug/comments", comments.Create)
+	api.GET("/profiles/:username", profiles.Get)
 
 	return e
 }
