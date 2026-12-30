@@ -51,15 +51,17 @@ func (r *ArticleRepository) UniqueSlug(ctx context.Context, base string, exclude
 	}
 }
 
-// Create lưu bài mới cùng các tag, tạo tag chưa có.
-func (r *ArticleRepository) Create(ctx context.Context, article *models.Article, tagNames []string) error {
+// CreateWithTags lưu bài mới cùng các tag, tạo tag chưa có. Tất cả nằm trong một transaction:
+// lưu bài lỗi thì tag vừa tạo cũng bị huỷ.
+func (r *ArticleRepository) CreateWithTags(ctx context.Context, article *models.Article, tagNames []string) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		tags, err := findOrCreateTags(tx, tagNames)
 		if err != nil {
 			return err
 		}
 		article.Tags = tags
-		return tx.Create(article).Error
+		// Tag đã có đủ ID, chỉ cần ghi article_tags.
+		return tx.Omit("Tags.*").Create(article).Error
 	})
 }
 

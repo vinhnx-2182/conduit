@@ -36,7 +36,7 @@ func (f *fakeArticleStore) UniqueSlug(_ context.Context, base string, _ uint) (s
 	return base, nil
 }
 
-func (f *fakeArticleStore) Create(_ context.Context, a *models.Article, names []string) error {
+func (f *fakeArticleStore) CreateWithTags(_ context.Context, a *models.Article, names []string) error {
 	a.ID = uint(len(f.articles) + 1)
 	for _, n := range names {
 		a.Tags = append(a.Tags, models.Tag{Name: n})

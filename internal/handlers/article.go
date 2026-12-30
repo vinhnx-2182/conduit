@@ -19,7 +19,7 @@ type ArticleStore interface {
 	List(ctx context.Context) ([]models.Article, error)
 	FindBySlug(ctx context.Context, slug string) (models.Article, error)
 	UniqueSlug(ctx context.Context, base string, excludeID uint) (string, error)
-	Create(ctx context.Context, article *models.Article, tagNames []string) error
+	CreateWithTags(ctx context.Context, article *models.Article, tagNames []string) error
 	Save(ctx context.Context, article *models.Article, tagNames *[]string) error
 	Delete(ctx context.Context, article *models.Article) error
 }
@@ -92,7 +92,7 @@ func (h *ArticleHandler) Create(c *echo.Context) error {
 		Description: req.Article.Description,
 		Body:        req.Article.Body,
 	}
-	if err := h.articles.Create(ctx, &article, req.Article.TagList); err != nil {
+	if err := h.articles.CreateWithTags(ctx, &article, req.Article.TagList); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusCreated, presenter.Article(article))
