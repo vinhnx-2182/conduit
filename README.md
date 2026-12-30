@@ -157,3 +157,15 @@ Kết quả Bài 3 (commit 7da76f8), chạy trên database mới `conduit_bai3`.
 ![\d article_tags và số dòng của article_tags ở Bài 3](docs/anh/bai3-02-article-tags.png)
 
 Từ commit này `article_tags` có khoá ngoại tới `tags`. Chạy `migrate ... down 1` khi đã có bài gắn tag sẽ xoá bảng `tags` nhưng giữ lại các dòng trong `article_tags`, nên lần chạy API hoặc seed sau đó báo lỗi `fk_article_tags_tag`; cần xoá các dòng này (`TRUNCATE article_tags`) trước khi chạy lại.
+
+```bash
+curl -s localhost:8080/api/articles/lam-quen-echo | jq
+curl -s localhost:8080/api/articles | jq '.. | .password? // empty'
+docker exec conduit-db psql -U conduit -d conduit_bai3 -c "SELECT * FROM tags WHERE name = 'go'"
+```
+
+Kết quả Bài 3 (commit 32373c5). Bài tạo qua `POST /api/articles` có `author` là `null` cho tới khi gắn xác thực ở Bài 4:
+
+![curl article kèm author và tagList ở Bài 3](docs/anh/bai3-03-author-taglist.png)
+
+![Tạo hai bài cùng tag go và kiểm tra password, email ở Bài 3](docs/anh/bai3-04-tag-khong-trung.png)
