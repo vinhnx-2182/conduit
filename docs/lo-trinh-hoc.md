@@ -78,10 +78,10 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
 - [ ] Kiến thức nền tảng (Tầng A)
 - [ ] Kiến thức nâng cao (Tầng B, Nhóm B)
 - [ ] Kiểm tra nhanh
-- [ ] Bài tập Tầng A (`bai3`)
-  - [ ] `GET /api/articles/:slug/comments`
-  - [ ] `POST /api/articles/:slug/comments` (gắn xác thực ở Bài 4)
-  - [ ] `GET /api/profiles/:username` (hoàn thiện ở Bài 6)
+- [x] Bài tập Tầng A (`bai3`)
+  - [x] `GET /api/articles/:slug/comments`
+  - [x] `POST /api/articles/:slug/comments` (gắn xác thực ở Bài 4)
+  - [x] `GET /api/profiles/:username` (hoàn thiện ở Bài 6)
 - [ ] Bài tập Tầng B (Nhóm B)
 - [ ] Đối chiếu đúng Yêu cầu kiểm chứng
 - [ ] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
