@@ -1,4 +1,4 @@
-// Lệnh seed thêm vài bài viết mẫu; chạy nhiều lần không tạo trùng.
+// Lệnh seed thêm user, bài viết, tag và comment mẫu; chạy nhiều lần không tạo trùng.
 package main
 
 import (
@@ -25,25 +25,44 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{IgnoreRelationshipsWhenMigrating: true})
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
 	if err != nil {
 		return err
 	}
-	if err := db.AutoMigrate(&models.Article{}, &models.ArticleTag{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Tag{}, &models.Article{}, &models.Comment{}); err != nil {
 		return err
 	}
 
+	// Password chưa phải hash bcrypt nên các user này không đăng nhập được ở Bài 4.
+	users := []models.User{
+		{Username: "jake", Email: "jake@example.com", Password: "chua-hash", Bio: "Viết về Go"},
+		{Username: "anna", Email: "anna@example.com", Password: "chua-hash"},
+	}
+	for i := range users {
+		if err := db.Where("username = ?", users[i].Username).FirstOrCreate(&users[i]).Error; err != nil {
+			return err
+		}
+	}
+	jake, anna := users[0], users[1]
+
+	type comment struct {
+		author models.User
+		body   string
+	}
 	samples := []struct {
 		slug, title string
+		author      models.User
 		tags        []string
+		comments    []comment
 	}{
-		{"hoc-go-co-ban", "Học Go cơ bản", []string{"go"}},
-		{"lam-quen-echo", "Làm quen Echo", []string{"go", "echo"}},
-		{"truy-van-voi-gorm", "Truy vấn với GORM", []string{"go", "gorm"}},
+		{"hoc-go-co-ban", "Học Go cơ bản", jake, []string{"go"}, []comment{{anna, "Bài dễ hiểu"}, {jake, "Cảm ơn bạn"}}},
+		{"lam-quen-echo", "Làm quen Echo", jake, []string{"go", "echo"}, []comment{{anna, "Chờ bài tiếp theo"}}},
+		{"truy-van-voi-gorm", "Truy vấn với GORM", anna, []string{"go", "gorm"}, nil},
 	}
 
 	// Cách nhau một phút để thứ tự "mới nhất trước" rõ ràng.
 	base := time.Now().Add(-time.Hour)
+	tagLinks, comments := 0, 0
 	for i, s := range samples {
 		tags := make([]models.Tag, len(s.tags))
 		for j, name := range s.tags {
@@ -53,12 +72,32 @@ func run() error {
 		}
 		article := models.Article{
 			Model: gorm.Model{CreatedAt: base.Add(time.Duration(i) * time.Minute)},
-			Slug:  s.slug, Title: s.title, Description: "Bài mẫu", Body: "Nội dung " + s.title, Tags: tags,
+			Slug:  s.slug, Title: s.title, Description: "Bài mẫu", Body: "Nội dung " + s.title,
+			AuthorID: &s.author.ID, Tags: tags,
 		}
 		if err := db.Where("slug = ?", s.slug).FirstOrCreate(&article).Error; err != nil {
 			return err
 		}
+		// Bài mẫu seed từ Bài 2 chưa có tác giả.
+		if article.AuthorID == nil {
+			if err := db.Model(&article).Update("author_id", s.author.ID).Error; err != nil {
+				return err
+			}
+		}
+		for j, sc := range s.comments {
+			c := models.Comment{
+				Model: gorm.Model{CreatedAt: base.Add(time.Duration(i+j+1) * time.Minute)},
+				Body:  sc.body, ArticleID: article.ID, AuthorID: sc.author.ID,
+			}
+			err := db.Where("article_id = ? AND author_id = ? AND body = ?", c.ArticleID, c.AuthorID, c.Body).
+				FirstOrCreate(&c).Error
+			if err != nil {
+				return err
+			}
+		}
+		tagLinks += len(s.tags)
+		comments += len(s.comments)
 	}
-	slog.Info("seed xong", "articles", len(samples))
+	slog.Info("seed xong", "users", len(users), "articles", len(samples), "article_tags", tagLinks, "comments", comments)
 	return nil
 }

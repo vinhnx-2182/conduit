@@ -34,8 +34,7 @@ func run() error {
 		return err
 	}
 
-	// Bảng users và tags do golang-migrate tạo, nên AutoMigrate không được lần theo quan hệ.
-	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{IgnoreRelationshipsWhenMigrating: true})
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
 	if err != nil {
 		return err
 	}
@@ -47,7 +46,9 @@ func run() error {
 	sqlDB.SetMaxIdleConns(cfg.DBMaxIdleConns)
 	sqlDB.SetConnMaxLifetime(cfg.DBConnMaxLifetime)
 
-	if err := db.AutoMigrate(&models.Article{}, &models.ArticleTag{}, &models.Comment{}); err != nil {
+	// Bảng users và tags đã có từ golang-migrate thì AutoMigrate giữ nguyên; bảng article_tags
+	// và các khoá ngoại được tạo theo quan hệ khai báo trong model.
+	if err := db.AutoMigrate(&models.User{}, &models.Tag{}, &models.Article{}, &models.Comment{}); err != nil {
 		return err
 	}
 
