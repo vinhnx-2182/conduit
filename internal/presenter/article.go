@@ -9,21 +9,24 @@ import (
 
 // ArticleSummary là một bài trong danh sách; đặc tả không trả body ở đây.
 type ArticleSummary struct {
-	Slug        string    `json:"slug"`
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	TagList     []string  `json:"tagList"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	Slug           string      `json:"slug"`
+	Title          string      `json:"title"`
+	Description    string      `json:"description"`
+	TagList        []string    `json:"tagList"`
+	CreatedAt      time.Time   `json:"createdAt"`
+	UpdatedAt      time.Time   `json:"updatedAt"`
+	Favorited      bool        `json:"favorited"`      // luôn false tới Bài 6
+	FavoritesCount int         `json:"favoritesCount"` // luôn 0 tới Bài 6
+	Author         *ProfileDTO `json:"author"`         // null khi bài chưa có tác giả (tới Bài 4)
 }
 
-type ArticleResponse struct {
+type ArticleDTO struct {
 	ArticleSummary
 	Body string `json:"body"`
 }
 
 type SingleArticle struct {
-	Article ArticleResponse `json:"article"`
+	Article ArticleDTO `json:"article"`
 }
 
 type ArticleList struct {
@@ -36,7 +39,7 @@ func summary(a models.Article) ArticleSummary {
 	for _, t := range a.Tags {
 		tags = append(tags, t.Name)
 	}
-	return ArticleSummary{
+	out := ArticleSummary{
 		Slug:        a.Slug,
 		Title:       a.Title,
 		Description: a.Description,
@@ -44,10 +47,15 @@ func summary(a models.Article) ArticleSummary {
 		CreatedAt:   a.CreatedAt.UTC(),
 		UpdatedAt:   a.UpdatedAt.UTC(),
 	}
+	if a.Author != nil {
+		author := profile(*a.Author)
+		out.Author = &author
+	}
+	return out
 }
 
 func Article(a models.Article) SingleArticle {
-	return SingleArticle{Article: ArticleResponse{ArticleSummary: summary(a), Body: a.Body}}
+	return SingleArticle{Article: ArticleDTO{ArticleSummary: summary(a), Body: a.Body}}
 }
 
 func Articles(list []models.Article) ArticleList {

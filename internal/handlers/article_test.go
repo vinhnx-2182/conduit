@@ -69,7 +69,8 @@ func sampleArticle() models.Article {
 	return models.Article{
 		Model: gorm.Model{ID: 1, CreatedAt: at, UpdatedAt: at},
 		Slug:  "a", Title: "A", Description: "d", Body: "b",
-		Tags: []models.Tag{{ID: 1, Name: "go"}},
+		Tags:   []models.Tag{{ID: 1, Name: "go"}},
+		Author: &models.User{Username: "jake", Email: "jake@example.com", Password: "bi-mat", Bio: "Viết về Go"},
 	}
 }
 
@@ -94,7 +95,9 @@ func serve(t *testing.T, store *fakeArticleStore, method, path, body string) *ht
 
 func TestArticleHandlerRead(t *testing.T) {
 	const summary = `"slug":"a","title":"A","description":"d","tagList":["go"],` +
-		`"createdAt":"2026-01-02T03:04:05Z","updatedAt":"2026-01-02T03:04:05Z"`
+		`"createdAt":"2026-01-02T03:04:05Z","updatedAt":"2026-01-02T03:04:05Z",` +
+		`"favorited":false,"favoritesCount":0,` +
+		`"author":{"username":"jake","bio":"Viết về Go","image":null,"following":false}`
 
 	tests := []struct {
 		name       string
@@ -135,7 +138,7 @@ func TestArticleHandlerWrite(t *testing.T) {
 	}{
 		{"tạo bài", http.MethodPost, "/api/articles",
 			`{"article":{"title":"How to train your dragon","description":"d","body":"b","tagList":["go"]}}`,
-			http.StatusCreated, []string{`"slug":"how-to-train-your-dragon"`, `"tagList":["go"]`}},
+			http.StatusCreated, []string{`"slug":"how-to-train-your-dragon"`, `"tagList":["go"]`, `"author":null`}},
 		{"JSON sai cú pháp", http.MethodPost, "/api/articles", `{"article":`, http.StatusBadRequest, nil},
 		{"chỉ đổi body", http.MethodPut, "/api/articles/a", `{"article":{"body":"mới"}}`,
 			http.StatusOK, []string{`"slug":"a"`, `"title":"A"`, `"body":"mới"`}},

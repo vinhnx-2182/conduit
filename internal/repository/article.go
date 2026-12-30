@@ -17,8 +17,8 @@ func NewArticleRepository(db *gorm.DB) *ArticleRepository {
 	return &ArticleRepository{db: db}
 }
 
-func (r *ArticleRepository) withTags(ctx context.Context) *gorm.DB {
-	return r.db.WithContext(ctx).Preload("Tags", func(db *gorm.DB) *gorm.DB {
+func (r *ArticleRepository) withRelations(ctx context.Context) *gorm.DB {
+	return r.db.WithContext(ctx).Preload("Author").Preload("Tags", func(db *gorm.DB) *gorm.DB {
 		return db.Order("tags.id")
 	})
 }
@@ -26,14 +26,14 @@ func (r *ArticleRepository) withTags(ctx context.Context) *gorm.DB {
 // List trả tất cả bài viết, mới nhất trước. Lọc và phân trang làm ở Bài 5.
 func (r *ArticleRepository) List(ctx context.Context) ([]models.Article, error) {
 	var articles []models.Article
-	err := r.withTags(ctx).Order("created_at DESC, id DESC").Find(&articles).Error
+	err := r.withRelations(ctx).Order("created_at DESC, id DESC").Find(&articles).Error
 	return articles, err
 }
 
 // FindBySlug trả gorm.ErrRecordNotFound khi không có bài.
 func (r *ArticleRepository) FindBySlug(ctx context.Context, slug string) (models.Article, error) {
 	var article models.Article
-	err := r.withTags(ctx).Where("slug = ?", slug).First(&article).Error
+	err := r.withRelations(ctx).Where("slug = ?", slug).First(&article).Error
 	return article, err
 }
 
@@ -66,7 +66,7 @@ func (r *ArticleRepository) Create(ctx context.Context, article *models.Article,
 // Save ghi lại bài viết; tagNames là nil thì giữ nguyên tag.
 func (r *ArticleRepository) Save(ctx context.Context, article *models.Article, tagNames *[]string) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Omit("Tags").Save(article).Error; err != nil {
+		if err := tx.Omit("Author", "Tags").Save(article).Error; err != nil {
 			return err
 		}
 		if tagNames == nil {
