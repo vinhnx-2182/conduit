@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"gorm.io/gorm"
 
@@ -27,29 +26,6 @@ func (r *ArticleRepository) withRelations(ctx context.Context) *gorm.DB {
 // List trả tất cả bài viết, mới nhất trước. Lọc và phân trang làm ở Bài 5.
 func (r *ArticleRepository) List(ctx context.Context) ([]models.Article, error) {
 	var articles []models.Article
-	// Tạm thời: chọn cách nạp quan hệ để đo N+1.
-	switch os.Getenv("ARTICLE_LOAD") {
-	case "n1":
-		db := r.db.WithContext(ctx)
-		if err := db.Order("created_at DESC, id DESC").Find(&articles).Error; err != nil {
-			return nil, err
-		}
-		for i := range articles {
-			a := &articles[i]
-			if err := db.First(&a.Author, a.AuthorID).Error; err != nil {
-				return nil, err
-			}
-			if err := db.Model(a).Order("tags.id").Association("Tags").Find(&a.Tags); err != nil {
-				return nil, err
-			}
-		}
-		return articles, nil
-	case "joins":
-		err := r.db.WithContext(ctx).Joins("Author").Preload("Tags", func(db *gorm.DB) *gorm.DB {
-			return db.Order("tags.id")
-		}).Order("articles.created_at DESC, articles.id DESC").Find(&articles).Error
-		return articles, err
-	}
 	err := r.withRelations(ctx).Order("created_at DESC, id DESC").Find(&articles).Error
 	return articles, err
 }
