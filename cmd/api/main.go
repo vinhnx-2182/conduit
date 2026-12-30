@@ -13,6 +13,7 @@ import (
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 
 	"github.com/vinhnx-2182/conduit/internal/config"
 	"github.com/vinhnx-2182/conduit/internal/handlers"
@@ -50,6 +51,11 @@ func run() error {
 	// và các khoá ngoại được tạo theo quan hệ khai báo trong model.
 	if err := db.AutoMigrate(&models.User{}, &models.Tag{}, &models.Article{}, &models.Comment{}); err != nil {
 		return err
+	}
+
+	// Tạm thời: bật log SQL sau AutoMigrate để chỉ đếm câu SQL của request.
+	if os.Getenv("LOG_SQL") != "" {
+		db.Logger = logger.Default.LogMode(logger.Info)
 	}
 
 	articles := repository.NewArticleRepository(db)
