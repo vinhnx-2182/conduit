@@ -182,3 +182,19 @@ Kết quả Bài 3 (commit 5890177). `X-Debug-User` là header tạm để chọ
 ![curl GET và POST comments ở Bài 3](docs/anh/bai3-05-comments.png)
 
 ![curl GET profile và các lỗi 404, 401 ở Bài 3](docs/anh/bai3-06-profile-va-404.png)
+
+## So sánh cách nạp author và tag (GET /api/articles)
+
+Đo trên database `conduit_n1` có 20 bài, 2 tác giả, 39 liên kết tag, tại commit 1cc3255. Commit này tạm thêm biến `ARTICLE_LOAD` để chọn cách nạp và `LOG_SQL` để bật GORM Logger mức Info; cả hai đã gỡ sau khi đo. Ba cách trả về cùng một JSON. Thời gian đo bằng 300 request tuần tự cho mỗi cách, tắt log SQL.
+
+| Cách nạp | Câu lấy bài và tác giả | Câu lấy tag | Tổng số câu SQL | Trung vị | p95 |
+|---|---|---|---|---|---|
+| Không Preload (N+1) | 21 (1 `articles` + 20 `users`) | 20 | 41 | 11,3 ms | 19,6 ms |
+| `Preload("Author")` | 2 | 2 | 4 | 1,5 ms | 2,2 ms |
+| `Joins("Author")` | 1 | 2 | 3 | 1,3 ms | 2,0 ms |
+
+Tag là quan hệ nhiều-nhiều nên cả Preload lẫn Joins đều cần thêm 2 câu (`article_tags`, `tags`). Code giữ `Preload("Author")`: chênh lệch với Joins chỉ 0,2 ms, còn Joins buộc mọi điều kiện lọc và sắp xếp phải ghi rõ tên bảng (`articles.created_at`) vì hai bảng trùng tên cột.
+
+![Đếm số câu SQL của ba cách nạp ở Bài 3](docs/anh/bai3-07-dem-cau-sql.png)
+
+![Thời gian phản hồi của ba cách nạp ở Bài 3](docs/anh/bai3-08-thoi-gian.png)
