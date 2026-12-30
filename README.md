@@ -169,3 +169,16 @@ Kết quả Bài 3 (commit 32373c5). Bài tạo qua `POST /api/articles` có `au
 ![curl article kèm author và tagList ở Bài 3](docs/anh/bai3-03-author-taglist.png)
 
 ![Tạo hai bài cùng tag go và kiểm tra password, email ở Bài 3](docs/anh/bai3-04-tag-khong-trung.png)
+
+```bash
+curl -H 'X-Debug-User: anna' -H 'Content-Type: application/json' -d '{"comment":{"body":"Comment moi"}}' localhost:8080/api/articles/hoc-go-co-ban/comments
+curl -s localhost:8080/api/articles/hoc-go-co-ban/comments | jq -c '.comments[]'
+curl localhost:8080/api/profiles/jake
+curl localhost:8080/api/profiles/nobody
+```
+
+Kết quả Bài 3 (commit 5890177). `X-Debug-User` là header tạm để chọn tác giả comment, thay bằng JWT ở Bài 4:
+
+![curl GET và POST comments ở Bài 3](docs/anh/bai3-05-comments.png)
+
+![curl GET profile và các lỗi 404, 401 ở Bài 3](docs/anh/bai3-06-profile-va-404.png)
