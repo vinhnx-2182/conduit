@@ -198,3 +198,16 @@ Tag là quan hệ nhiều-nhiều nên cả Preload lẫn Joins đều cần th�
 ![Đếm số câu SQL của ba cách nạp ở Bài 3](docs/anh/bai3-07-dem-cau-sql.png)
 
 ![Thời gian phản hồi của ba cách nạp ở Bài 3](docs/anh/bai3-08-thoi-gian.png)
+
+## Tạo bài và tag trong một transaction
+
+`TestCreateWithTagsRollback` lưu bài thứ hai trùng slug với bài đầu, kèm một tag chưa có. Tag được tạo trước, sau đó lưu bài lỗi; transaction huỷ cả hai nên số dòng của `tags` và `article_tags` không đổi. Test cần PostgreSQL thật, không đặt `TEST_DATABASE_URL` thì bỏ qua:
+
+```bash
+export TEST_DATABASE_URL='postgres://conduit:secret@localhost:5432/conduit_bai3?sslmode=disable'
+go test ./internal/repository -run TestCreateWithTagsRollback -count=1 -v
+```
+
+Kết quả Bài 3 (commit ba9fe4a):
+
+![Số dòng tags và article_tags trước và sau lỗi trùng slug ở Bài 3](docs/anh/bai3-09-rollback-tag.png)
