@@ -82,9 +82,9 @@ Commit sau mỗi bài tập, ví dụ `bai2: GET /api/articles`.
   - [x] `GET /api/articles/:slug/comments`
   - [x] `POST /api/articles/:slug/comments` (gắn xác thực ở Bài 4)
   - [x] `GET /api/profiles/:username` (hoàn thiện ở Bài 6)
-- [ ] Bài tập Tầng B (Nhóm B)
-- [ ] Đối chiếu đúng Yêu cầu kiểm chứng
-- [ ] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
+- [x] Bài tập Tầng B (Nhóm B)
+- [x] Đối chiếu đúng Yêu cầu kiểm chứng
+- [x] `gofmt -l .` sạch, `go vet ./...` sạch, `go test ./...` pass
 - [ ] Học cùng AI và tự đánh giá
 - [ ] Commit và push
 
