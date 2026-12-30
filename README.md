@@ -139,3 +139,21 @@ Kết quả Bài 1 (commit 45c0883), API chạy với `DB_MAX_OPEN_CONNS=5`:
 ![migrate up, down 1, up và bảng schema_migrations ở Bài 1](docs/anh/bai1-07-migrate.png)
 
 ![Số kết nối database khi chạy tải ở Bài 1](docs/anh/bai1-08-connection-pool.png)
+
+```bash
+docker exec conduit-db createdb -U conduit conduit_bai3
+export DATABASE_URL='postgres://conduit:secret@localhost:5432/conduit_bai3?sslmode=disable'
+migrate -path migrations -database "$DATABASE_URL" up
+go run ./cmd/seed
+docker exec conduit-db psql -U conduit -d conduit_bai3 -c "\d articles"
+docker exec conduit-db psql -U conduit -d conduit_bai3 -c "\d article_tags"
+docker exec conduit-db psql -U conduit -d conduit_bai3 -c "SELECT count(*) FROM article_tags"
+```
+
+Kết quả Bài 3 (commit 7da76f8), chạy trên database mới `conduit_bai3`. Seed tạo 5 liên kết bài viết – tag:
+
+![migrate, seed và \d articles ở Bài 3](docs/anh/bai3-01-khoa-ngoai-articles.png)
+
+![\d article_tags và số dòng của article_tags ở Bài 3](docs/anh/bai3-02-article-tags.png)
+
+Từ commit này `article_tags` có khoá ngoại tới `tags`. Chạy `migrate ... down 1` khi đã có bài gắn tag sẽ xoá bảng `tags` nhưng giữ lại các dòng trong `article_tags`, nên lần chạy API hoặc seed sau đó báo lỗi `fk_article_tags_tag`; cần xoá các dòng này (`TRUNCATE article_tags`) trước khi chạy lại.
